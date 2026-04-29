@@ -1,0 +1,85 @@
+﻿@model EmployeePersonnelFilePortal.ViewModels.EmployeeFileFilterViewModel
+
+@{
+    ViewData["Title"] = "Employee File Stats Filter";
+}
+
+<h2>📋 Filter Employee File Stats</h2>
+
+<form asp-action="EmployeeFilter" method="get" class="d-flex align-items-end flex-wrap mb-3 gap-3">
+    <div>
+    <label class="me-2"><strong>Region:</strong></label>
+    <select name="region" class="form-select me-3" style="width: 200px;" onchange="this.form.submit()">
+        <option value="">-- Select Region --</option>
+        @foreach (var r in Model.Regions)
+        {
+            <option value="@r" selected="@(r == Model.SelectedRegion ? "selected" : null)">@r</option>
+        }
+    </select>
+    </div>
+
+    <div>
+    <label class="me-2"><strong>Location:</strong></label>
+    <select name="locationCode" class="form-select me-3" style="width: 200px;" onchange="this.form.submit()">
+        <option value="">-- Select Location --</option>
+        @foreach (var loc in Model.Locations)
+        {
+            <option value="@loc.LocationCode" selected="@(loc.LocationCode == Model.SelectedLocationCode ? "selected" : null)">
+                @loc.LocationName (@loc.LocationCode)
+            </option>
+        }
+    </select>
+    </div>
+
+    <div>
+    <label class="me-2"><strong>Employee:</strong></label>
+    <select name="employeeCode" class="form-select me-3" style="width: 200px;" onchange="this.form.submit()">
+        <option value="">-- Select Employee --</option>
+        @foreach (var emp in Model.Employees)
+        {
+            <option value="@emp.EmployeeCode" selected="@(emp.EmployeeCode == Model.SelectedEmployeeCode ? "selected" : null)">
+                @emp.FullName (@emp.EmployeeCode)
+            </option>
+        }
+    </select>
+    </div>
+</form>
+
+@if (Model.FilteredEmployeeStats.Any())
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Employee Code</th>
+                <th>Full Name</th>
+                <th>Location</th>
+                <th>Uploaded Files</th>
+                <th>Tagged Files</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var stat in Model.FilteredEmployeeStats)
+            {
+                <tr>
+                    <td>
+                        <a asp-controller="EmployeeFiles" asp-action="ListByEmployee" asp-route-employeeId="@stat.EmployeeId" asp-route-region="@Model.SelectedRegion"
+                           asp-route-location="@Model.SelectedLocationCode">@stat.EmployeeCode</a>
+                    </td>
+                    <td>@stat.FullName</td>
+                    <td>@stat.LocationName (@stat.LocationCode)</td>
+                    <td>@stat.UploadedFileCount</td>
+                    <td>@stat.TaggedFileCount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+}
+else if (!string.IsNullOrEmpty(Model.SelectedRegion))
+{
+    <p class="text-muted">No employee records found for the selected filters.</p>
+}
+else
+{
+    <p class="text-info">Please select a region to begin filtering.</p>
+}

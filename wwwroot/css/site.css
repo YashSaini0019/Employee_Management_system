@@ -1,0 +1,64 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.pdf-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+}
+
+.pdf-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.tag-label-overlay {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    background-color: rgba(255, 152, 0, 0.9);
+    color: #000;
+    padding: 3px 8px;
+    font-size: 13px;
+    border-radius: 4px;
+    pointer-events: none;
+    font-weight: bold;
+}
+
+canvas.pdf-page {
+    display: block;
+    border: 2px solid #ddd;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+canvas.pdf-page.highlighted {
+    border: 4px solid #ff9800 !important;
+    box-shadow: 0 0 8px #ffa726;
+}
+
+@keyframes pulse-border {
+    0% { box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.7); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0); }
+}

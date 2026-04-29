@@ -1,0 +1,27 @@
+﻿@model EmployeePersonnelFilePortal.ViewModels.FileUploadViewModel
+@{
+    ViewData["Title"] = "Upload File";
+}
+
+<h2>Upload Employee File</h2>
+
+<form asp-action="Upload" method="post" enctype="multipart/form-data">
+    <div>
+        <label>Employee</label>
+        <select asp-for="EmployeeId" asp-items="@(new SelectList(ViewBag.Employees, "EmployeeId", "FullName"))"></select>
+    </div>
+    <div>
+        <label>Document Type</label>
+        <select asp-for="DocumentTypeId" asp-items="@(new SelectList(ViewBag.DocumentTypes, "DocumentTypeId", "TypeName"))"></select>
+    </div>
+    <div>
+        <label>Choose File</label>
+        <input asp-for="File" name="File" type="file" accept=".pdf" />
+    </div>
+    <button type="submit">Upload</button>
+</form>
+
+@if (ViewBag.Message != null)
+{
+    <p style="color:green">@ViewBag.Message</p>
+}

@@ -1,0 +1,127 @@
+﻿@model EmployeePersonnelFilePortal.ViewModels.PreviewTaggedPagesViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Tagged PDF Preview";
+
+    var tags = Model.FileTags ?? new List<EmployeePersonnelFilePortal.Models.FileTag>();
+    var tagsJson = JsonSerializer.Serialize(
+        tags.Select(t => new
+        {
+            startPage = t.StartPage,
+            endPage = t.EndPage
+        })
+    );
+    var pageTagsJson = ViewBag.TaggedPages ?? "{}";
+}
+
+<h2>📄 Tagged Pages Preview: @Model.File.FileName</h2>
+
+<div id="pdf-container" class="pdf-container" style="border: 1px solid #ccc; padding: 10px;"></div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script>
+        const url = '@Url.Content(Model.File.FilePath)';
+        const tags = @Html.Raw(tagsJson);
+        const pageTags = @Html.Raw(pageTagsJson);
+
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+
+        const container = document.getElementById("pdf-container");
+
+        function getContrastYIQ(hexColor) {
+            hexColor = hexColor.replace("#", "");
+            const r = parseInt(hexColor.substr(0, 2), 16);
+            const g = parseInt(hexColor.substr(2, 2), 16);
+            const b = parseInt(hexColor.substr(4, 2), 16);
+            const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+            return yiq >= 128 ? "black" : "white";
+        }
+
+        pdfjsLib.getDocument(url).promise.then(pdf => {
+            const taggedPages = Object.keys(pageTags).map(k => parseInt(k));
+
+            for (let i = 1; i <= pdf.numPages; i++) {
+                if (!taggedPages.includes(i)) continue;
+
+                pdf.getPage(i).then(page => {
+                    const scale = 1.5;
+                    const viewport = page.getViewport({ scale });
+
+                    const canvas = document.createElement("canvas");
+                    canvas.className = "pdf-page";
+                    canvas.dataset.pageNumber = i;
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+
+                    const context = canvas.getContext("2d");
+                    page.render({ canvasContext: context, viewport: viewport });
+
+                    const wrapper = document.createElement("div");
+                    wrapper.className = "page-wrapper";
+                    wrapper.style.position = "relative";
+                    wrapper.style.marginBottom = "25px";
+
+                    // Multiple tags per page
+                    const tagsForPage = pageTags[i];
+                    if (tagsForPage && tagsForPage.length > 0) {
+                        let borderColor = tagsForPage.length === 1 ? tagsForPage[0].color : "black";
+                        wrapper.style.border = `4px solid ${borderColor}`;
+                        wrapper.style.padding = "5px";
+
+                        // Tag label container
+                        const tagContainer = document.createElement("div");
+                        tagContainer.className = "tag-container";
+
+                        tagsForPage.forEach(tag => {
+                            const textColor = getContrastYIQ(tag.color);
+                            const tagLabel = document.createElement("div");
+                            tagLabel.innerText = tag.label;
+                            tagLabel.style.backgroundColor = tag.color;
+                            tagLabel.style.color = textColor;
+                            tagLabel.style.padding = "4px 10px";
+                            tagLabel.style.borderRadius = "4px";
+                            tagLabel.style.fontWeight = "bold";
+                            tagLabel.style.fontSize = "13px";
+                            tagLabel.style.boxShadow = "1px 1px 4px rgba(0,0,0,0.2)";
+                            tagLabel.style.marginRight = "8px";
+                            tagContainer.appendChild(tagLabel);
+                        });
+
+                        wrapper.appendChild(tagContainer);
+                    }
+
+                    wrapper.appendChild(canvas);
+                    container.appendChild(wrapper);
+                });
+            }
+        });
+    </script>
+}
+
+<style>
+    .pdf-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .pdf-page {
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .tag-container {
+        display: flex;
+        gap: 8px;
+        position: absolute;
+        top: 8px;
+        left: 10px;
+        z-index: 10;
+    }
+
+    .page-wrapper {
+        display: inline-block;
+        position: relative;
+    }
+</style>

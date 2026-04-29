@@ -1,0 +1,256 @@
+﻿@model IEnumerable<EmployeePersonnelFilePortal.Models.EmployeeFile>
+
+@{
+    ViewData["Title"] = "Uploaded Files";
+}
+
+@functions {
+    public string GetContrastYIQ(string hexColor)
+    {
+        if (string.IsNullOrEmpty(hexColor) || !hexColor.StartsWith("#") || hexColor.Length != 7)
+            return "white";
+
+        int r = Convert.ToInt32(hexColor.Substring(1, 2), 16);
+        int g = Convert.ToInt32(hexColor.Substring(3, 2), 16);
+        int b = Convert.ToInt32(hexColor.Substring(5, 2), 16);
+        int yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+        return (yiq >= 128) ? "black" : "white";
+    }
+}
+
+<h2>📁 Uploaded Files</h2>
+
+<form method="get" asp-action="List" class="mb-3">
+    <div class="row g-2">
+        <div class="col-md-2">
+            <label>Region</label>
+            <select id="regionDropdown" name="region" class="form-select">
+                <option value="">-- All Regions --</option>
+                @{
+                    var selectedRegion = Context.Request.Query["region"].ToString();
+                    foreach (var region in ViewBag.RegionList as List<string>)
+                    {
+                        var isSelected = region == selectedRegion ? "selected" : "";
+                        @:<option value="@region" @isSelected>@region</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Location</label>
+            <select id="locationDropdown" name="location" class="form-select">
+                <option value="">-- All Locations --</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Employee</label>
+            <select id="employeeDropdown" name="employeeId" class="form-select">
+                <option value="">-- All Employees --</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Document Type</label>
+            <select id="docTypeDropdown" name="docTypeId" class="form-select">
+                <option value="">-- All Types --</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Tag Label</label>
+            <select id="tagLabelDropdown" name="tagLabel" class="form-select">
+                <option value="">-- All Tags --</option>
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Search</button>
+            <a asp-action="List" class="btn btn-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+@if (TempData["Message"] != null)
+{
+    <div id="successMessage" class="alert alert-success mt-2">
+        @TempData["Message"]
+    </div>
+}
+
+<table class="table table-bordered table-striped mt-3">
+    <thead class="table-light">
+        <tr>
+            <th>Employee</th>
+            <th>Document Type</th>
+            <th>File Name</th>
+            <th>Uploaded On</th>
+            <th>Tags</th>
+            <th>File Preview</th>
+            <th>Tagged Preview</th>
+            <th>Delete</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var file in Model)
+        {
+            <tr>
+                <td>@file.Employee?.FullName</td>
+                <td>@file.DocumentType?.TypeName</td>
+                <td>@file.FileName</td>
+                <td>@file.UploadDate.ToString("dd-MMM-yyyy HH:mm")</td>
+                <td>
+                    @foreach (var tag in file.FileTags)
+                    {
+                        <span class="badge me-1" style="background-color:@tag.TagColor; color:@GetContrastYIQ(tag.TagColor); font-weight:500;">
+                            @tag.TagLabel
+                        </span>
+                    }
+                </td>
+                <td><a href="@file.FilePath" target="_blank">Preview</a></td>
+                <td><a asp-action="Preview" asp-route-id="@file.FileID" class="btn btn-sm btn-info">Preview</a></td>
+                <td>
+                    <form asp-action="DeleteFile" asp-route-id="@file.FileID" method="post" style="display:inline;" onsubmit="return confirm('Are you sure?');">
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Read selected values from query string (these are set by Razor)
+            const selectedLocation = '@Context.Request.Query["location"]';
+            const selectedEmployee = '@Context.Request.Query["employeeId"]';
+            const selectedDocType = '@Context.Request.Query["docTypeId"]';
+            const selectedTagLabel = '@Context.Request.Query["tagLabel"]';
+
+            function loadLocations(callback) {
+                const region = $('#regionDropdown').val();
+                $('#locationDropdown').html('<option value="">-- All Locations --</option>');
+                $('#employeeDropdown').html('<option value="">-- All Employees --</option>');
+                if (region) {
+                    $.get('/EmployeeFiles/GetLocations', { region: region }, function (data) {
+                        $.each(data, function (i, item) {
+                            $('#locationDropdown').append('<option value="' + item.value + '">' + item.text + '</option>');
+                        });
+                        if (selectedLocation) {
+                            $('#locationDropdown').val(selectedLocation);
+                        }
+                        if (callback) callback();
+                    });
+                } else {
+                    if (callback) callback();
+                }
+            }
+
+            function loadEmployees(callback) {
+                const region = $('#regionDropdown').val();
+                const location = $('#locationDropdown').val();
+                $('#employeeDropdown').html('<option value="">-- All Employees --</option>');
+                if (region || location) {
+                    $.get('/EmployeeFiles/GetEmployees', { region: region, location: location }, function (data) {
+                        $.each(data, function (i, item) {
+                            $('#employeeDropdown').append('<option value="' + item.value + '">' + item.text + '</option>');
+                        });
+                        if (selectedEmployee) {
+                            $('#employeeDropdown').val(selectedEmployee);
+                        }
+                        if (callback) callback();
+                    });
+                } else {
+                    if (callback) callback();
+                }
+            }
+
+            function loadDocTypes(callback) {
+                const region = $('#regionDropdown').val();
+                const location = $('#locationDropdown').val();
+                const employeeId = $('#employeeDropdown').val();
+                $('#docTypeDropdown').html('<option value="">-- All Types --</option>');
+                if (region || location || employeeId) {
+                    $.get('/EmployeeFiles/GetDocumentTypes', { region, location, employeeId }, function (data) {
+                        $.each(data, function (i, item) {
+                            $('#docTypeDropdown').append('<option value="' + item.value + '">' + item.text + '</option>');
+                        });
+                        if (selectedDocType) {
+                            $('#docTypeDropdown').val(selectedDocType);
+                        }
+                        if (callback) callback();
+                    });
+                } else {
+                    if (callback) callback();
+                }
+            }
+
+            function loadTags() {
+                const region = $('#regionDropdown').val();
+                const location = $('#locationDropdown').val();
+                const employeeId = $('#employeeDropdown').val();
+                $('#tagLabelDropdown').html('<option value="">-- All Tags --</option>');
+                if (region || location || employeeId) {
+                    $.get('/EmployeeFiles/GetTags', { region, location, employeeId }, function (data) {
+                        $.each(data, function (i, item) {
+                            $('#tagLabelDropdown').append('<option value="' + item.value + '">' + item.text + '</option>');
+                        });
+                        if (selectedTagLabel) {
+                            $('#tagLabelDropdown').val(selectedTagLabel);
+                        }
+                    });
+                }
+            }
+
+            // Chain AJAX calls to ensure correct ordering
+            loadLocations(() => {
+                loadEmployees(() => {
+                    loadDocTypes(() => {
+                        loadTags();
+                    });
+                });
+            });
+
+            // On change events for cascading
+            $('#regionDropdown').change(function () {
+                loadLocations(() => {
+                    loadEmployees(() => {
+                        loadDocTypes(() => {
+                            loadTags();
+                        });
+                    });
+                });
+            });
+
+            $('#locationDropdown').change(function () {
+                loadEmployees(() => {
+                    loadDocTypes(() => {
+                        loadTags();
+                    });
+                });
+            });
+
+            $('#employeeDropdown').change(function () {
+                loadDocTypes(() => {
+                    loadTags();
+                });
+            });
+
+            // Fade out success message
+            setTimeout(() => {
+                var msg = document.getElementById('successMessage');
+                if (msg) {
+                    msg.style.transition = "opacity 1s ease-out";
+                    msg.style.opacity = 0;
+                    setTimeout(() => msg.style.display = 'none', 500);
+                }
+            }, 5000);
+        });
+    </script>
+}

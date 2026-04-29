@@ -1,0 +1,336 @@
+﻿@model EmployeePersonnelFilePortal.Models.EmployeeFile
+
+@{
+    ViewData["Title"] = "PDF Preview & Tagging";
+    var tags = ViewBag.FileTags as List<EmployeePersonnelFilePortal.Models.FileTag>;
+    var tagsJson = System.Text.Json.JsonSerializer.Serialize(
+        tags.Select(t => new
+        {
+            startPage = t.StartPage,
+            endPage = t.EndPage,
+            tagLabel = t.TagLabel,
+            tagColor = t.TagColor ?? "#ff9800"
+        })
+    );
+}
+
+<h2 class="text-center">📄 PDF Preview: @Model.FileName</h2>
+
+<div class="d-flex align-items-center gap-4 mb-3">
+    <label><i class="fas fa-thumbtack text-danger"></i> Jump to Tag:</label>
+    <select id="jumpToTag" class="form-select" style="width: 260px;">
+        <option value="">-- Select Tag --</option>
+        @foreach (var tag in ViewBag.FileTags as List<EmployeePersonnelFilePortal.Models.FileTag>)
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                startPage = tag.StartPage,
+                endPage = tag.EndPage,
+                label = tag.TagLabel
+            });
+            <option value="@json">📌 @tag.TagLabel (Pg @tag.StartPage - @tag.EndPage)</option>
+        }
+    </select>
+</div>
+
+<div class="text-center mt-3">
+    <span id="render-status" class="badge bg-secondary p-2 px-3 fs-6"></span>
+</div>
+
+<div id="pdf-container" class="pdf-container position-relative"></div>
+
+<hr />
+<a href="@Url.Action("PreviewTaggedPages", new { id = Model.FileID })" class="btn btn-info mt-3">
+    📄 Preview Tagged Pages Only
+</a>
+
+<h4>Tag This Document</h4>
+<form method="post" asp-action="AddTag">
+    <input type="hidden" name="FileId" value="@Model.FileID" />
+    <div class="row">
+        <div class="col-md-3">
+            <label>Tag Label</label>
+            <input type="text" name="TagLabel" class="form-control" required />
+        </div>
+        <div class="col-md-2">
+            <label>Start Page</label>
+            <input type="number" name="StartPage" class="form-control" required />
+        </div>
+        <div class="col-md-2">
+            <label>End Page</label>
+            <input type="number" name="EndPage" class="form-control" required />
+        </div>
+        <div class="col-md-2">
+            <label>Tag Color</label>
+            <input type="color" name="TagColor" class="form-control" value="#ff9800" required />
+        </div>
+        <div class="col-md-2 mt-4">
+            <button type="submit" class="btn btn-primary mt-2">Add Tag</button>
+        </div>
+    </div>
+</form>
+
+<hr />
+
+<h4>🧠 Tagged Sections</h4>
+@if (tags != null && tags.Any())
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Label</th>
+                <th>Pages</th>
+                <th>Date</th>
+                <th>Edit Tag</th>
+                <th>Delete Tag</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var tag in tags)
+            {
+                <tr>
+                    <td>
+                        <span class="badge" style="background-color:@tag.TagColor; color:#fff;">
+                            @tag.TagLabel
+                        </span>
+                    </td>
+                    <td>Page @tag.StartPage - @tag.EndPage</td>
+                    <td>@tag.TaggedOn.ToShortDateString()</td>
+                    <td><a asp-action="EditTag" asp-route-id="@tag.FileTagId" class="btn btn-sm btn-warning">Edit</a></td>
+                    <td><a asp-action="DeleteTag" asp-route-id="@tag.FileTagId" class="btn btn-sm btn-danger">Delete</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No tags added yet.</p>
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script>
+        const url = '@Url.Content(Model.FilePath)';
+        const tags = @Html.Raw(tagsJson);
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+
+        const container = document.getElementById("pdf-container");
+        const preRenderCount = 20;
+        let totalPages = 0;
+
+        function getContrastYIQ(hexColor) {
+            hexColor = hexColor.replace("#", "");
+            const r = parseInt(hexColor.substr(0, 2), 16);
+            const g = parseInt(hexColor.substr(2, 2), 16);
+            const b = parseInt(hexColor.substr(4, 2), 16);
+            const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+            return yiq >= 128 ? "black" : "white";
+        }
+
+        function createPagePlaceholder(pageNum) {
+            const placeholder = document.createElement("div");
+            placeholder.classList.add("pdf-page-placeholder");
+            placeholder.dataset.pageNum = pageNum;
+            placeholder.id = `page-${pageNum}`;
+            container.appendChild(placeholder);
+        }
+
+        function updateRenderStatus(currentPage) {
+            const existing = document.getElementById("render-status");
+            if (existing) {
+                existing.innerText = `Rendering page ${currentPage} of ${totalPages}`;
+            } else {
+                const status = document.createElement("div");
+                status.id = "render-status";
+                status.style.textAlign = "center";
+                status.style.fontWeight = "bold";
+                status.style.margin = "10px";
+                status.innerText = `Rendering page ${currentPage} of ${totalPages}`;
+                container.parentElement.insertBefore(status, container);
+            }
+        }
+
+        function renderPage(pdf, pageNum, placeholder) {
+            updateRenderStatus(pageNum);
+            pdf.getPage(pageNum).then(page => {
+                const scale = 1.5;
+                const viewport = page.getViewport({ scale });
+
+                const canvas = document.createElement("canvas");
+                const context = canvas.getContext("2d");
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                canvas.style.display = "block";
+                canvas.style.margin = "auto";
+
+                page.render({ canvasContext: context, viewport }).promise.then(() => {
+                    const wrapper = document.createElement("div");
+                    wrapper.classList.add("pdf-wrapper");
+
+                    const matchingTags = tags.filter(t => pageNum >= t.startPage && pageNum <= t.endPage);
+
+                    // Border logic
+                    if (matchingTags.length === 1) {
+                        wrapper.style.border = `3px solid ${matchingTags[0].tagColor}`;
+                    } else if (matchingTags.length > 1) {
+                        wrapper.style.border = "3px solid black";
+                    }
+
+                    // Tag overlays
+                    if (matchingTags.length > 0) {
+                        const tagContainer = document.createElement("div");
+                        tagContainer.className = "tag-labels";
+                        matchingTags.forEach(tag => {
+                            const tagLabel = document.createElement("span");
+                            tagLabel.className = "tag-label";
+                            tagLabel.style.backgroundColor = tag.tagColor;
+                            tagLabel.style.color = getContrastYIQ(tag.tagColor);
+                            tagLabel.innerText = tag.tagLabel;
+                            tagContainer.appendChild(tagLabel);
+                        });
+                        wrapper.appendChild(tagContainer);
+                    }
+
+                    wrapper.appendChild(canvas);
+                    placeholder.replaceWith(wrapper);
+                });
+            });
+        }
+
+        console.log("Loading PDF from: ", url);
+
+        // PDF render flow
+        pdfjsLib.getDocument(url).promise.then(pdf => {
+            totalPages = pdf.numPages;
+
+            for (let i = 1; i <= totalPages; i++) {
+                createPagePlaceholder(i);
+            }
+
+            // Render first 20 quickly
+            for (let i = 1; i <= Math.min(preRenderCount, totalPages); i++) {
+                const el = document.getElementById(`page-${i}`);
+                setTimeout(() => renderPage(pdf, i, el), 30 * i);
+            }
+
+            // Continue rendering rest with status
+            const renderNext = (pageNum) => {
+                if (pageNum > totalPages) {
+                    const status = document.getElementById("render-status");
+                    if (status) status.remove();
+                    return;
+                }
+                const el = document.getElementById(`page-${pageNum}`);
+                if (el) {
+                    renderPage(pdf, pageNum, el);
+                }
+                setTimeout(() => renderNext(pageNum + 1), 150);
+            };
+
+            setTimeout(() => {
+                renderNext(preRenderCount + 1);
+            }, 1000);
+        });
+
+
+        // Smooth scroll to a specific page
+        function scrollToPage(pageNum) {
+            const target = document.getElementById(`page-${pageNum}`);
+            if (target)
+
+        {
+            target .scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        else {
+            console .warn(`Page ${pageNum} not found`);
+        }
+
+        }
+
+
+        // Handle Jump to Tag dropdown
+        document.getElementById('jumpToTag')?.addEventListener('change', function () {
+                const tagJson = this.value;
+                if (tagJson) {
+                    try {
+                        const tag = JSON.parse(tagJson);
+                        scrollToPage(tag.startPage);
+                    } catch (err) {
+                        console.error("Invalid tag JSON");
+                    }
+                }
+            });
+
+
+    </script>
+}
+
+<style>
+    .pdf-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 50px;
+        width: 100%;
+    }
+
+    .pdf-wrapper {
+        position: relative;
+        display: inline-block;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        background: white;
+        padding: 4px;
+        margin-bottom: 20px;
+        max-width: 100%;
+        text-align: center;
+        border: 3px solid transparent;
+    }
+
+        .pdf-wrapper canvas {
+            display: block;
+            margin: auto;
+            max-width: 100%;
+            height: auto;
+        }
+
+    .tag-labels {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0;
+        margin: 0;
+    }
+
+    .tag-label {
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 13px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        white-space: nowrap;
+    }
+
+    .pdf-page-placeholder {
+        width: auto;
+        max-width: 90%;
+        background: #f5f5f5;
+        border: 1px dashed #ccc;
+        height: 1000px;
+        margin-bottom: 20px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    body {
+        overflow-x: hidden;
+    }
+
+</style>
+

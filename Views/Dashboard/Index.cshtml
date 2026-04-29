@@ -1,0 +1,236 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    var regions = ViewBag.Regions as List<string>;
+    var locations = ViewBag.Locations as List<string>;
+    var docStats = ViewBag.DocTypeStats as IEnumerable<dynamic>;
+    var empStats = ViewBag.EmployeeStats as IEnumerable<dynamic>;
+    var tagsList = ViewBag.TagsList as IEnumerable<dynamic>;
+    int uploadedCount = ViewBag.UploadedFilesCount;
+    int taggedCount = ViewBag.TaggedFilesCount;
+    int untaggedCount = uploadedCount - taggedCount;
+}
+
+<div class="container-fluid my-4">
+    <h2 class="mb-3">📁 Employee File Dashboard</h2>
+
+    <!-- Filters -->
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label>Region</label>
+            <select name="region" class="form-select" onchange="this.form.submit()">
+                <option value="">-- Select Region --</option>
+                @foreach (var r in regions)
+                {
+                    if (r == ViewBag.SelectedRegion)
+                    {
+                        <option value="@r" selected>@r</option>
+                    }
+                    else
+                    {
+                        <option value="@r">@r</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label>Location</label>
+            <select name="location" class="form-select" onchange="this.form.submit()">
+                <option value="">-- Select Location --</option>
+                @foreach (var l in locations)
+                {
+                    if (l == ViewBag.SelectedLocation)
+                    {
+                        <option value="@l" selected>@l</option>
+                    }
+                    else
+                    {
+                        <option value="@l">@l</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <a href="@Url.Action("Index", "Dashboard")" class="btn btn-secondary w-100">Reset</a>
+        </div>
+    </form>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card text-bg-primary shadow-sm rounded-3 text-center">
+                <div class="card-body">
+                    <h5 class="card-title">📥 Uploaded Files</h5>
+                    <h2>@uploadedCount</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-bg-success shadow-sm rounded-3 text-center">
+                <div class="card-body">
+                    <h5 class="card-title">🏷️ Tagged Files</h5>
+                    <h2>@taggedCount</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-bg-warning shadow-sm rounded-3 text-center">
+                <div class="card-body">
+                    <h5 class="card-title">📂 Untagged Files</h5>
+                    <h2>@untaggedCount</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row mb-5">
+        <div class="col-md-6">
+            <canvas id="docTypeChart"></canvas>
+        </div>
+        <div class="col-md-6">
+            <canvas id="employeeChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Document Type Stats Table -->
+    <h4 class="mb-2">📄 Document Type Statistics</h4>
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Document Type</th>
+                <th>Total Files</th>
+                <th>Tagged Files</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in docStats)
+            {
+                <tr>
+                    <td>@item.Label</td>
+                    <td>@item.TotalFiles</td>
+                    <td>@item.TaggedFiles</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Employee Stats Table -->
+    <h4 class="mt-4 mb-2">👤 Employee File Statistics</h4>
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Employee</th>
+                <th>Total Files</th>
+                <th>Tagged Files</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in empStats)
+            {
+                <tr>
+                    <td>@item.Label</td>
+                    <td>@item.TotalFiles</td>
+                    <td>@item.TaggedFiles</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Tags List -->
+    <h4 class="mt-4 mb-2">🏷️ Tags Overview</h4>
+    <div class="row">
+        @foreach (var tag in tagsList)
+        {
+            <div class="col-md-3 mb-2">
+                <div class="alert alert-info d-flex justify-content-between align-items-center py-2">
+                    <span>@tag.Tag</span>
+                    <span class="badge bg-primary rounded-pill">@tag.Count</span>
+                </div>
+            </div>
+        }
+    </div>
+
+    <h4 class="mt-4 mb-2">🗂️ Recent File Uploads</h4>
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>File Name</th>
+                <th>Employee</th>
+                <th>Document Type</th>
+                <th>Upload Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var file in ViewBag.RecentUploads)
+            {
+                <tr>
+                    <td>@file.FileName</td>
+                    <td>@file.EmployeeName</td>
+                    <td>@file.DocumentType</td>
+                    <td>@file.UploadDate.ToString("dd-MMM-yyyy")</td>
+                    <td>
+                        @if (file.IsTagged)
+                        {
+                            <span class="badge bg-success">Tagged</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Not Tagged</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const docTypeData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.DocTypeStats));
+    const empData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.EmployeeStats));
+
+    new Chart(document.getElementById("docTypeChart"), {
+        type: 'bar',
+        data: {
+            labels: docTypeData.map(x => x.Label),
+            datasets: [
+                {
+                    label: 'Total Files',
+                    data: docTypeData.map(x => x.TotalFiles),
+                    backgroundColor: '#007bff'
+                },
+                {
+                    label: 'Tagged Files',
+                    data: docTypeData.map(x => x.TaggedFiles),
+                    backgroundColor: '#28a745'
+                }
+            ]
+        }
+    });
+
+    new Chart(document.getElementById("employeeChart"), {
+        type: 'bar',
+        data: {
+            labels: empData.map(x => x.Label),
+            datasets: [
+                {
+                    label: 'Total Files',
+                    data: empData.map(x => x.TotalFiles),
+                    backgroundColor: '#6f42c1'
+                },
+                {
+                    label: 'Tagged Files',
+                    data: empData.map(x => x.TaggedFiles),
+                    backgroundColor: '#fd7e14'
+                }
+            ]
+        }
+    });
+</script>

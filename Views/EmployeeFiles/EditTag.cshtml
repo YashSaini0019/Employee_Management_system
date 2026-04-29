@@ -1,0 +1,41 @@
+﻿@model EmployeePersonnelFilePortal.Models.FileTag
+
+@{
+    ViewData["Title"] = "Edit Tag";
+}
+
+<h2>Edit Tag</h2>
+@Html.ValidationSummary(true, "", new { @class = "text-danger" })
+<form asp-action="EditTag" method="post">
+    <div class="form-group">
+        <label asp-for="TagLabel" class="control-label"></label>
+        <input asp-for="TagLabel" class="form-control" />
+        <span asp-validation-for="TagLabel" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="StartPage" class="control-label"></label>
+        <input asp-for="StartPage" class="form-control" type="number" />
+        <span asp-validation-for="StartPage" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="EndPage" class="control-label"></label>
+        <input asp-for="EndPage" class="form-control" type="number" />
+        <span asp-validation-for="EndPage" class="text-danger"></span>
+    </div>
+
+    <!-- Hidden fields -->
+    <input type="hidden" asp-for="FileTagId" />
+    <input type="hidden" asp-for="FileID" />
+    <input type="hidden" asp-for="TaggedOn" />
+
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a asp-action="Preview" asp-route-id="@Model.FileID" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

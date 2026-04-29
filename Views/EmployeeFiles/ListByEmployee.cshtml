@@ -1,0 +1,188 @@
+﻿@model IEnumerable<EmployeePersonnelFilePortal.Models.EmployeeFile>
+
+@{
+    ViewData["Title"] = "Uploaded Files";
+}
+
+@functions {
+    public string GetContrastYIQ(string hexColor)
+    {
+        if (string.IsNullOrEmpty(hexColor) || !hexColor.StartsWith("#") || hexColor.Length != 7)
+            return "white";
+
+        int r = Convert.ToInt32(hexColor.Substring(1, 2), 16);
+        int g = Convert.ToInt32(hexColor.Substring(3, 2), 16);
+        int b = Convert.ToInt32(hexColor.Substring(5, 2), 16);
+        int yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+        return (yiq >= 128) ? "black" : "white";
+    }
+}
+
+<h2>👤 Employee Details</h2>
+<div class="alert alert-info">
+    <span><b>Employee Code:</b> @ViewBag.EmployeeCode</span><br />
+    <span><b>Employee Name:</b> @ViewBag.EmployeeName</span><br />
+    <span><b>Employee Location:</b> @ViewBag.EmployeeLocation</span><br />
+    <span><b>Employee Region:</b> @ViewBag.EmployeeRegion</span>
+</div>
+
+<h2>📁 Uploaded Files</h2>
+
+<form method="get" asp-action="ListByEmployee" class="mb-3">
+
+    <!-- Hidden inputs to preserve context -->
+    <input type="hidden" name="employeeId" value="@ViewBag.EmployeeId" />
+    <input type="hidden" name="region" value="@ViewBag.EmployeeRegion" />
+    <input type="hidden" name="location" value="@ViewBag.EmployeeLocation" />
+
+    <div class="row g-2">
+        <div class="col-md-2">
+            <label>Region</label>
+            <input class="form-control" value="@ViewBag.EmployeeRegion" readonly />
+        </div>
+
+        <div class="col-md-2">
+            <label>Location</label>
+            <input class="form-control" value="@ViewBag.EmployeeLocation" readonly />
+        </div>
+
+        <div class="col-md-2">
+            <label>Employee</label>
+            <input class="form-control" value="@ViewBag.EmployeeName (@ViewBag.EmployeeCode)" readonly />
+        </div>   
+        <div class="col-md-2">
+            <label>Document Type</label>
+            <select id="docTypeDropdown" name="docTypeId" class="form-select">
+                <option value="">-- All Types --</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Tag Label</label>
+            <select id="tagLabelDropdown" name="tagLabel" class="form-select">
+                <option value="">-- All Tags --</option>
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Search</button>
+            <a asp-action="ListByEmployee"
+               asp-route-employeeId="@ViewBag.EmployeeId"
+               asp-route-region="@ViewBag.EmployeeRegion"
+               asp-route-location="@ViewBag.EmployeeLocation"
+               class="btn btn-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+@if (TempData["Message"] != null)
+{
+    <div id="successMessage" class="alert alert-success mt-2">
+        @TempData["Message"]
+    </div>
+}
+
+<table class="table table-bordered table-striped mt-3">
+    <thead class="table-light">
+        <tr>
+            <th>Employee</th>
+            <th>Document Type</th>
+            <th>File Name</th>
+            <th>Uploaded On</th>
+            <th>Tags</th>
+            <th>File Preview</th>
+            <th>Tagged Preview</th>
+            <th>Delete</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var file in Model)
+        {
+            <tr>
+                <td>@file.Employee?.FullName</td>
+                <td>@file.DocumentType?.TypeName</td>
+                <td>@file.FileName</td>
+                <td>@file.UploadDate.ToString("dd-MMM-yyyy HH:mm")</td>
+                <td>
+                    @foreach (var tag in file.FileTags)
+                    {
+                        <span class="badge me-1" style="background-color:@tag.TagColor; color:@GetContrastYIQ(tag.TagColor); font-weight:500;">
+                            @tag.TagLabel
+                        </span>
+                    }
+                </td>
+                <td><a href="@file.FilePath" target="_blank">Preview</a></td>
+                <td><a asp-action="Preview" asp-route-id="@file.FileID" class="btn btn-sm btn-info">Preview</a></td>
+                <td>
+                    <form asp-action="DeleteFile" asp-route-id="@file.FileID" method="post" style="display:inline;" onsubmit="return confirm('Are you sure?');">
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            const region = '@ViewBag.EmployeeRegion';
+            const location = '@ViewBag.EmployeeLocationCode';
+            const employeeId = '@ViewBag.EmployeeId';
+            const selectedDocType = '@Context.Request.Query["docTypeId"]';
+            const selectedTagLabel = '@Context.Request.Query["tagLabel"]';
+
+            function loadDocTypes(callback) {
+                $('#docTypeDropdown').html('<option value="">-- All Types --</option>');
+                $.get('/EmployeeFiles/GetDocumentTypes', { region, location, employeeId }, function (data) {
+                    if (data && data.length > 0) {
+                        $.each(data, function (i, item) {
+                            $('#docTypeDropdown').append('<option value="' + item.value + '">' + item.text + '</option>');
+                        });
+                        if (selectedDocType) {
+                            $('#docTypeDropdown').val(selectedDocType);
+                        }
+                    } else {
+                        $('#docTypeDropdown').append('<option disabled>No data found</option>');
+                    }
+
+                    if (callback) callback();
+                });
+            }
+
+
+            function loadTags() {
+                $('#tagLabelDropdown').html('<option value="">-- All Tags --</option>');
+                $.get('/EmployeeFiles/GetTags', { region, location, employeeId }, function (data) {
+                    if (data && data.length > 0) {
+                        $.each(data, function (i, item) {
+                            $('#tagLabelDropdown').append('<option value="' + item.value + '">' + item.text + '</option>');
+                        });
+                        if (selectedTagLabel) {
+                            $('#tagLabelDropdown').val(selectedTagLabel);
+                        }
+                    } else {
+                        $('#tagLabelDropdown').append('<option disabled>No data found</option>');
+                    }
+                });
+            }
+            
+
+            loadDocTypes(() => loadTags());
+
+            // Fade out success message
+            setTimeout(() => {
+                var msg = document.getElementById('successMessage');
+                if (msg) {
+                    msg.style.transition = "opacity 1s ease-out";
+                    msg.style.opacity = 0;
+                    setTimeout(() => msg.style.display = 'none', 500);
+                }
+            }, 5000);
+        });
+    </script>
+}

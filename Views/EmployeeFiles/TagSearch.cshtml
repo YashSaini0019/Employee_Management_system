@@ -1,0 +1,50 @@
+﻿@model IEnumerable<EmployeePersonnelFilePortal.Models.FileTag>
+@{
+    ViewData["Title"] = "Tag Search";
+}
+
+<h2>🔍 Search Tags</h2>
+
+<form method="get">
+    <div class="row">
+        <div class="col-md-3">
+            <label>Employee</label>
+            @Html.DropDownList("employeeId", (SelectList)ViewBag.EmployeeList, "All", new { @class = "form-control" })
+        </div>
+        <div class="col-md-3">
+            <label>Document Type</label>
+            @Html.DropDownList("docTypeId", (SelectList)ViewBag.DocTypeList, "All", new { @class = "form-control" })
+        </div>
+        <div class="col-md-3">
+            <label>Tag Label</label>
+            <input type="text" name="tagLabel" class="form-control" />
+        </div>
+        <div class="col-md-3 pt-4">
+            <button class="btn btn-primary mt-2">Search</button>
+        </div>
+    </div>
+</form>
+
+<table class="table table-bordered mt-4">
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Document Type</th>
+            <th>Tag</th>
+            <th>Start - End Page</th>
+            <th>Tagged On</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var tag in Model)
+        {
+            <tr>
+                <td>@tag.EmployeeFile.Employee.FullName</td>
+                <td>@tag.EmployeeFile.DocumentType.TypeName</td>
+                <td>@tag.TagLabel</td>
+                <td>@tag.StartPage - @tag.EndPage</td>
+                <td>@tag.TaggedOn.ToString("dd-MM-yyyy")</td>
+            </tr>
+        }
+    </tbody>
+</table>

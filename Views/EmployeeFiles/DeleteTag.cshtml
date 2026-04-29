@@ -1,0 +1,9 @@
+﻿@model EmployeePersonnelFilePortal.Models.FileTag
+
+<h3>Delete Tag</h3>
+<p>Are you sure you want to delete tag: <strong>@Model.TagLabel</strong>?</p>
+<form asp-action="DeleteTag" method="post">
+    <input type="hidden" asp-for="FileTagId" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Preview" asp-route-id="@Model.FileID" class="btn btn-secondary">Cancel</a>
+</form>

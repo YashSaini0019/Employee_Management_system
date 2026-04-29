@@ -1,0 +1,122 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\jaini\\Documents\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{ACF3B8F8-470E-4E2D-9712-82385562EBC1}|EmployeePersonnelFilePortal.csproj|c:\\users\\jaini\\documents\\employeepersonnelfileportal\\employeepersonnelfileportal\\views\\employeefiles\\previewtaggedpages.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{ACF3B8F8-470E-4E2D-9712-82385562EBC1}|EmployeePersonnelFilePortal.csproj|solutionrelative:views\\employeefiles\\previewtaggedpages.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{ACF3B8F8-470E-4E2D-9712-82385562EBC1}|EmployeePersonnelFilePortal.csproj|c:\\users\\jaini\\documents\\employeepersonnelfileportal\\employeepersonnelfileportal\\views\\employeefiles\\preview.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{ACF3B8F8-470E-4E2D-9712-82385562EBC1}|EmployeePersonnelFilePortal.csproj|solutionrelative:views\\employeefiles\\preview.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{ACF3B8F8-470E-4E2D-9712-82385562EBC1}|EmployeePersonnelFilePortal.csproj|c:\\users\\jaini\\documents\\employeepersonnelfileportal\\employeepersonnelfileportal\\controllers\\employeefilescontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{ACF3B8F8-470E-4E2D-9712-82385562EBC1}|EmployeePersonnelFilePortal.csproj|solutionrelative:controllers\\employeefilescontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{ACF3B8F8-470E-4E2D-9712-82385562EBC1}|EmployeePersonnelFilePortal.csproj|c:\\users\\jaini\\documents\\employeepersonnelfileportal\\employeepersonnelfileportal\\views\\employeefiles\\listbyemployee.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{ACF3B8F8-470E-4E2D-9712-82385562EBC1}|EmployeePersonnelFilePortal.csproj|solutionrelative:views\\employeefiles\\listbyemployee.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{ACF3B8F8-470E-4E2D-9712-82385562EBC1}|EmployeePersonnelFilePortal.csproj|c:\\users\\jaini\\documents\\employeepersonnelfileportal\\employeepersonnelfileportal\\employeepersonnelfileportal.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{ACF3B8F8-470E-4E2D-9712-82385562EBC1}|EmployeePersonnelFilePortal.csproj|solutionrelative:employeepersonnelfileportal.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{ACF3B8F8-470E-4E2D-9712-82385562EBC1}|EmployeePersonnelFilePortal.csproj|c:\\users\\jaini\\documents\\employeepersonnelfileportal\\employeepersonnelfileportal\\views\\employeefiles\\deletetag.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{ACF3B8F8-470E-4E2D-9712-82385562EBC1}|EmployeePersonnelFilePortal.csproj|solutionrelative:views\\employeefiles\\deletetag.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:218079031:0:{83107a3e-496a-485e-b455-16ddb978e55e}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "PreviewTaggedPages.cshtml",
+              "DocumentMoniker": "C:\\Users\\jaini\\Documents\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal\\Views\\EmployeeFiles\\PreviewTaggedPages.cshtml",
+              "RelativeDocumentMoniker": "Views\\EmployeeFiles\\PreviewTaggedPages.cshtml",
+              "ToolTip": "C:\\Users\\jaini\\Documents\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal\\Views\\EmployeeFiles\\PreviewTaggedPages.cshtml",
+              "RelativeToolTip": "Views\\EmployeeFiles\\PreviewTaggedPages.cshtml",
+              "ViewState": "AgIAAAcAAAAAAAAAAAAuwBwAAAB7AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-07-25T05:31:45.885Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "EmployeeFilesController.cs",
+              "DocumentMoniker": "C:\\Users\\jaini\\Documents\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal\\Controllers\\EmployeeFilesController.cs",
+              "RelativeDocumentMoniker": "Controllers\\EmployeeFilesController.cs",
+              "ToolTip": "C:\\Users\\jaini\\Documents\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal\\Controllers\\EmployeeFilesController.cs",
+              "RelativeToolTip": "Controllers\\EmployeeFilesController.cs",
+              "ViewState": "AgIAAMQBAAAAAAAAAAA+wNABAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-24T17:09:29.782Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "ListByEmployee.cshtml",
+              "DocumentMoniker": "C:\\Users\\jaini\\Documents\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal\\Views\\EmployeeFiles\\ListByEmployee.cshtml",
+              "RelativeDocumentMoniker": "Views\\EmployeeFiles\\ListByEmployee.cshtml",
+              "ToolTip": "C:\\Users\\jaini\\Documents\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal\\Views\\EmployeeFiles\\ListByEmployee.cshtml",
+              "RelativeToolTip": "Views\\EmployeeFiles\\ListByEmployee.cshtml",
+              "ViewState": "AgIAABIAAAAAAAAAAAAAACMAAABJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-07-24T17:00:46.992Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Preview.cshtml",
+              "DocumentMoniker": "C:\\Users\\jaini\\Documents\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal\\Views\\EmployeeFiles\\Preview.cshtml",
+              "RelativeDocumentMoniker": "Views\\EmployeeFiles\\Preview.cshtml",
+              "ToolTip": "C:\\Users\\jaini\\Documents\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal\\Views\\EmployeeFiles\\Preview.cshtml",
+              "RelativeToolTip": "Views\\EmployeeFiles\\Preview.cshtml",
+              "ViewState": "AgIAAGYAAAAAAAAAAAAAAHMAAAB7AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-07-24T04:44:23.686Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "DeleteTag.cshtml",
+              "DocumentMoniker": "C:\\Users\\jaini\\Documents\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal\\Views\\EmployeeFiles\\DeleteTag.cshtml",
+              "RelativeDocumentMoniker": "Views\\EmployeeFiles\\DeleteTag.cshtml",
+              "ToolTip": "C:\\Users\\jaini\\Documents\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal\\Views\\EmployeeFiles\\DeleteTag.cshtml",
+              "RelativeToolTip": "Views\\EmployeeFiles\\DeleteTag.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-07-24T04:43:31.706Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "EmployeePersonnelFilePortal.csproj",
+              "DocumentMoniker": "C:\\Users\\jaini\\Documents\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal.csproj",
+              "RelativeDocumentMoniker": "EmployeePersonnelFilePortal.csproj",
+              "ToolTip": "C:\\Users\\jaini\\Documents\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal\\EmployeePersonnelFilePortal.csproj",
+              "RelativeToolTip": "EmployeePersonnelFilePortal.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAANAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2025-07-24T04:43:25.902Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
